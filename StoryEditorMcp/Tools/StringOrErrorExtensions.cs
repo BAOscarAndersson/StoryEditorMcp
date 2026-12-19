@@ -1,5 +1,5 @@
 ﻿using ModelContextProtocol.Protocol;
-using StoryEditorMcp;
+using StoryEditorLibrary;
 
 internal static class StringOrErrorExtensions
 {

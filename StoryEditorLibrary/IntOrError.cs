@@ -1,3 +1,3 @@
-﻿namespace StoryEditorMcp;
+﻿namespace StoryEditorLibrary;
 
 public union IntOrError(int, Error);

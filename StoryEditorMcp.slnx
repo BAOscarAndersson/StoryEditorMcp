@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="StoryEditorApprover/StoryEditorApprover.csproj" Id="2732dd1d-d80c-4e2d-82f0-0e7d047bb06f" />
+  <Project Path="StoryEditorLibrary/StoryEditorLibrary.csproj" Id="3ab8b739-53d9-4f78-998b-d9630c238ff9" />
   <Project Path="StoryEditorMcp/StoryEditorMcp.csproj" />
 </Solution>

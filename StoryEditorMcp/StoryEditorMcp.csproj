@@ -20,4 +20,8 @@
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.1.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\StoryEditorLibrary\StoryEditorLibrary.csproj" />
+  </ItemGroup>
+
 </Project>

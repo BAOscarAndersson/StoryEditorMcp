@@ -1,4 +1,6 @@
-﻿namespace StoryEditorMcp;
+﻿using StoryEditorLibrary;
+
+namespace StoryEditorMcp;
 
 public static class ServiceExtensions
 {

@@ -1,5 +1,6 @@
 ﻿using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using StoryEditorLibrary;
 using StoryEditorMcp;
 using System.ComponentModel;
 
@@ -15,7 +16,7 @@ internal class McpStoryTools
         "This is an exxample" +
         "This is an example" +
         "One too many x")]
-    public async Task<CallToolResult> SuggestAnEditForStory(
+    public static async Task<CallToolResult> SuggestAnEditForStory(
         StoryTools storyTools,
         [Description("Chapter number")] int chapter,
         [Description("The text which might need to be edited.")] string original,
@@ -30,7 +31,7 @@ internal class McpStoryTools
     }
 
     [McpServerTool, Description("Reads a chapter of the story")]
-    public async Task<CallToolResult> ReadChapterOfTheStory(
+    public static async Task<CallToolResult> ReadChapterOfTheStory(
         StoryTools storyTools,
         [Description("Chapter number of chapte to be read.")] int chapter = 0)
     {
@@ -40,7 +41,7 @@ internal class McpStoryTools
     }
 
     [McpServerTool, Description("All non-English words in the story.")]
-    public async Task<CallToolResult> NonEnglishWords(
+    public static async Task<CallToolResult> NonEnglishWords(
         StoryTools storyTools)
     {
         StringOrError t = await storyTools.ReadWords();

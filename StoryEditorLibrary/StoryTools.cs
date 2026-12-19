@@ -1,6 +1,6 @@
 ﻿using System.Text.RegularExpressions;
 
-namespace StoryEditorMcp;
+namespace StoryEditorLibrary;
 
 public partial class StoryTools(string path)
 {

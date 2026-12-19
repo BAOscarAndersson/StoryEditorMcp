@@ -1,6 +1,6 @@
 ﻿using System.Text.RegularExpressions;
 
-namespace StoryEditorMcp;
+namespace StoryEditorLibrary;
 
 public record SuggestedEdit(
     int Chapter,

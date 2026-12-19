@@ -1,12 +1,13 @@
 ﻿using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using StoryEditorLibrary;
 using StoryEditorMcp;
 using System.ComponentModel;
 
 internal class McpApplyEdit
 {
     [McpServerTool, Description("Applies approved suggestions of a chapter.")]
-    public async Task<CallToolResult> ApplyEditsToChapter(
+    public static async Task<CallToolResult> ApplyEditsToChapter(
     StoryTools storyTools,
     [Description("Chapter number")] int chapter)
     {
