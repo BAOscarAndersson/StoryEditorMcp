@@ -5,9 +5,11 @@
 
 <h1>Counter</h1>
 
-<p role="status">Current count: @currentCount</p>
+<div role="status" style="display: flex; align-items: center; gap: 12px; padding-bottom: 1em;">
+    Current count: <FluentBadge Shape="BadgeShape.Rounded" Content="@($"{currentCount}")" />
+</div>
 
-<button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+<FluentButton Appearance="ButtonAppearance.Primary" OnClick="@IncrementCount">Click me</FluentButton>
 
 @code {
     private int currentCount = 0;

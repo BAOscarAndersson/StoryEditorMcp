@@ -1,4 +1,5 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Net;
+using System.Text.RegularExpressions;
 
 namespace StoryEditorLibrary;
 
@@ -7,6 +8,16 @@ public partial class StoryTools(string path)
     readonly string chapters = $@"{path}\Chapters";
     readonly string rejectedEdits = $@"{path}\RejectedEdits";
     readonly string words = $@"{path}\Words.md";
+
+    public string ChaptersPath()
+    {
+        return chapters;
+    }
+
+    public string[] AllChapters()
+    {
+        return Directory.GetFiles(chapters);
+    }
 
     public async Task<StringOrError> ApplyApprovedSuggestions(int chapter)
     {
@@ -90,16 +101,10 @@ public partial class StoryTools(string path)
     static bool ContainsAnyHtmlCrap(params string[] strings)
     {
         foreach (string s in strings)
-            if (ContainsAnyHtmlCrap(s))
+            if (s != WebUtility.HtmlEncode(s))
                 return true;
 
         return false;
-    }
-
-    static bool ContainsAnyHtmlCrap(string s)
-    {
-        const string htmlChars = "<>&";
-        return s.Any(htmlChars.Contains);
     }
 
     static IntOrError FindSingleOccurrence(string chapter, string toEdit)

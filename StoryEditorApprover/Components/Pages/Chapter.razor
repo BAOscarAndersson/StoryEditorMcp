@@ -1,0 +1,11 @@
+﻿@page "/chapters"
+@attribute [StreamRendering]
+
+<PageTitle>Chapters</PageTitle>
+
+<h1>Chapters</h1>
+
+<FluentDataGrid Id="chapter" Items="@chapterNames" GridTemplateColumns="1fr" Loading="@(chapterNames == null)" Style="height:204px;" TGridItem="string">
+    <PropertyColumn Title="Name" Property="@(c => c)" Align="DataGridCellAlignment.Start" />
+   
+</FluentDataGrid>
