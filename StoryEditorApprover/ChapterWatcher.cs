@@ -5,7 +5,7 @@ namespace StoryEditorApprover;
 
 internal class ChapterWatcher : IDisposable
 {
-    readonly Observable<ChapterChangeType> changes;
+    readonly Observable<ChapterChange> changes;
     readonly FileSystemWatcher watcher;
     IDisposable? _fileWatchSubscription;
     readonly StoryTools storyTools;
@@ -23,54 +23,55 @@ internal class ChapterWatcher : IDisposable
             EnableRaisingEvents = true
         };
 
-        Observable<ChapterChangeType> changedStream = Observable
+        Observable<ChangeOrNot> changedStream = Observable
             .FromEvent<FileSystemEventHandler, FileSystemEventArgs>(
                 h => (sender, e) => h(e),
                 x => watcher.Changed += x,
                 x => watcher.Changed -= x)
             .Select(x => ChangeType(x, y => new ChangedChapter(y)));
 
-        Observable<ChapterChangeType> createdStream = Observable
+        Observable<ChangeOrNot> createdStream = Observable
             .FromEvent<FileSystemEventHandler, FileSystemEventArgs>(
                 h => (sender, e) => h(e),
                 x => watcher.Created += x,
                 x => watcher.Created -= x)
             .Select(x => ChangeType(x, y => new CreatedChapter(y)));
 
-        Observable<ChapterChangeType> deletedStream = Observable
+        Observable<ChangeOrNot> deletedStream = Observable
             .FromEvent<FileSystemEventHandler, FileSystemEventArgs>(
                 h => (sender, e) => h(e),
                 x => watcher.Deleted += x,
                 x => watcher.Deleted -= x)
             .Select(x => ChangeType(x, y => new DeletedChapter(y)));
 
-        Observable<ChapterChangeType> refreshStream = Observable
+        Observable<ChangeOrNot> refreshStream = Observable
             .Interval(TimeSpan.FromMinutes(1))
             .Select(UpdateChapterNamesAndPublishRefresh);
 
-        changes = Observable.Merge(changedStream, createdStream, deletedStream, refreshStream);
-
-        this.storyTools = storyTools;
+        changes = Observable
+            .Merge(changedStream, createdStream, deletedStream)
+            .Where(x => x is ChapterChange)
+            .Select(x => (ChapterChange)x.Value);
     }
 
-    static ChapterChangeType ChangeType(
+    static ChangeOrNot ChangeType(
         FileSystemEventArgs x,
-        Func<ChapterId, ChapterChangeType> onSuccess)
+        Func<ChapterId, ChapterChange> onSuccess)
     {
         ChapterIdOrError r = StoryTools.PathToChapterId(x.FullPath);
 
         if (r is ChapterId id)
             return onSuccess(id);
         else
-            return new NotChapterChange();
+            return new NotAChapterChange();
     }
 
-    ChapterChangeType UpdateChapterNamesAndPublishRefresh(Unit _)
+    ChangeOrNot UpdateChapterNamesAndPublishRefresh(Unit _)
     {
-        return new CompleteRefresh();
+        return (ChapterChange)new CompleteRefresh();
     }
 
-    internal void Init(Func<ChapterChangeType, Task> processChapterUpdate)
+    internal void Init(Func<ChapterChange, Task> processChapterUpdate)
     {
         _fileWatchSubscription = changes
             .ThrottleFirst(TimeSpan.FromMilliseconds(500))

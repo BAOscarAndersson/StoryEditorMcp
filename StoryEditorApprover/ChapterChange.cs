@@ -2,15 +2,16 @@
 
 namespace StoryEditorApprover;
 
-readonly union ChapterChangeType(
+readonly union ChangeOrNot(ChapterChange, NotAChapterChange);
+
+readonly union ChapterChange(
     ChangedChapter,
     DeletedChapter,
     CreatedChapter,
-    CompleteRefresh,
-    NotChapterChange);
+    CompleteRefresh);
 
 internal record ChangedChapter(ChapterId Id);
 internal record DeletedChapter(ChapterId Id);
 internal record CreatedChapter(ChapterId Id);
 internal record CompleteRefresh();
-internal record NotChapterChange();
+internal record NotAChapterChange();

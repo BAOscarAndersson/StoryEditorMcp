@@ -37,7 +37,7 @@ public partial class ChapterComponent
         chapters ??= t.AsQueryable();
     }
 
-    async Task ProcessChapterUpdate(ChapterChangeType change)
+    async Task ProcessChapterUpdate(ChapterChange change)
     {
         await InvokeAsync(async () =>
         {
@@ -46,8 +46,7 @@ public partial class ChapterComponent
                 ChangedChapter e => Changed(e),
                 CreatedChapter e => Created(e),
                 DeletedChapter e => Deleted(e),
-                CompleteRefresh => ReloadAllChapters(),
-                NotChapterChange => Task.CompletedTask
+                CompleteRefresh => ReloadAllChapters()
             };
 
             await t;
@@ -83,10 +82,7 @@ public partial class ChapterComponent
         if (Watcher is null)
             return;
 
-        ChapterOrError nc = await Watcher.Chapter(e.Id);
-
-        if (nc is Chapter chapter)
-            RemoveChapter(chapter);
+        RemoveChapter(e.Id);
     }
 
     async Task Changed(ChangedChapter e)
@@ -111,14 +107,17 @@ public partial class ChapterComponent
     }
 
 
-    void RemoveChapter(Chapter chapter)
+    void RemoveChapter(ChapterId id)
     {
         List<Chapter> t = [];
 
         if (chapters is not null)
             t = [.. chapters];
 
-        t.Remove(chapter);
+        Chapter? c = t.SingleOrDefault(x => x.Id == id);
+
+        if (c is Chapter chapter)
+            t.Remove(chapter);
 
         chapters = t.AsQueryable();
     }
