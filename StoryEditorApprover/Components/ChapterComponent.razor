@@ -1,24 +1,8 @@
-﻿@rendermode InteractiveServer
+﻿@using StoryEditorLibrary
 
-CURRENTCOUNT:
-@currentCount
+@rendermode InteractiveServer
 
-@* 
-<FluentDataGrid Id="chapter" Items="@chapterNames" GridTemplateColumns="1fr" Style="height:204px;" TGridItem="string">
-    <PropertyColumn Title="Name" Property="@(c => c)" Align="DataGridCellAlignment.Start" />
-</FluentDataGrid> *@
+<FluentDataGrid Id="chapter" Items="@chapterIds" GridTemplateColumns="1fr" Style="height:204px;" TGridItem="@ChapterId">
+    <PropertyColumn Title="Name" Property="@(c => c.Id)" Align="DataGridCellAlignment.Start" />
+</FluentDataGrid>
 
-<div class="document-view">
-    @if (chapters is null)
-    {
-        <p>Loading chapters...</p>
-    }
-    else
-    {
-        @foreach (var chapterEntry in chapters)
-        {
-            @chapterEntry.Id.Id
-            <br />
-        }
-    }
-</div>

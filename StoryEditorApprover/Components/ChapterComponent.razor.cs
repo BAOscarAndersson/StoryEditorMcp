@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Components;
-using R3;
 using StoryEditorLibrary;
 
 namespace StoryEditorApprover.Components;
@@ -9,20 +8,13 @@ public partial class ChapterComponent
     [Inject]
     ChapterWatcher? Watcher { get; set; } = null;
 
-    IQueryable<Chapter>? chapters = null;
+    IQueryable<ChapterId>? chapterIds = null;
 
-    int currentCount = 0;
-    IDisposable? timerSubscription;
+    Chapter? openChapter = null;
+
 
     protected override async Task OnInitializedAsync()
     {
-        timerSubscription = Observable.Interval(TimeSpan.FromSeconds(1))
-    .Subscribe(_ =>
-    {
-        currentCount++;
-        StateHasChanged();
-    });
-
         if (Watcher is ChapterWatcher t)
             await InitWatcherThings(t);
     }
@@ -31,10 +23,9 @@ public partial class ChapterComponent
     {
         chapterWatcher.Init(ProcessChapterUpdate);
 
-        Chapter[] t = await chapterWatcher
-            .AllChapters();
+        ChapterId[] t = chapterWatcher.AllChapters();
 
-        chapters ??= t.AsQueryable();
+        chapterIds ??= t.AsQueryable();
     }
 
     async Task ProcessChapterUpdate(ChapterChange change)
@@ -60,9 +51,9 @@ public partial class ChapterComponent
         if (Watcher is null)
             return;
 
-        Chapter[] t = await Watcher.AllChapters();
+        ChapterId[] t = Watcher.AllChapters();
 
-        chapters = t.AsQueryable();
+        chapterIds = t.AsQueryable();
     }
 
     async Task Created(CreatedChapter e)
@@ -70,10 +61,7 @@ public partial class ChapterComponent
         if (Watcher is null)
             return;
 
-        ChapterOrError nc = await Watcher.Chapter(e.Id);
-
-        if (nc is Chapter chapter)
-            AddChapter(chapter);
+        AddChapter(e.Id);
     }
 
 
@@ -87,53 +75,39 @@ public partial class ChapterComponent
 
     async Task Changed(ChangedChapter e)
     {
-        if (Watcher is null)
-            return;
-
-        ChapterOrError nc = await Watcher.Chapter(e.Id);
-
-        if (nc is Chapter chapter)
-            ChangedChapter(chapter);
+        if (Watcher is ChapterWatcher watcher && openChapter?.Id == e.Id)
+            await ReloadOpenChapter(watcher, e.Id);
     }
 
-    void AddChapter(Chapter chapter)
+    void AddChapter(ChapterId chapter)
     {
-        List<Chapter> t = [chapter];
+        List<ChapterId> t = [chapter];
 
-        if (chapters is not null)
-            t = [.. t, .. chapters];
+        if (chapterIds is not null)
+            t = [.. t, .. chapterIds];
 
-        chapters = t.AsQueryable();
+        chapterIds = t.AsQueryable();
     }
 
 
     void RemoveChapter(ChapterId id)
     {
-        List<Chapter> t = [];
+        List<ChapterId> t = [];
 
-        if (chapters is not null)
-            t = [.. chapters];
+        if (chapterIds is not null)
+            t = [.. chapterIds];
 
-        Chapter? c = t.SingleOrDefault(x => x.Id == id);
+        t.Remove(id);
 
-        if (c is Chapter chapter)
-            t.Remove(chapter);
-
-        chapters = t.AsQueryable();
+        chapterIds = t.AsQueryable();
     }
 
-    void ChangedChapter(Chapter chapter)
+
+    async Task ReloadOpenChapter(ChapterWatcher watcher, ChapterId id)
     {
-        var t = chapters?.ToList();
-        Chapter? oldChapter = t?.SingleOrDefault(x => x.Id == chapter.Id);
+        var t = await watcher.Chapter(id);
 
-        if (t is not null && oldChapter is not null)
-        {
-            t.Remove(oldChapter);
-
-            t.Add(chapter);
-
-            chapters = t.AsQueryable();
-        }
+        if (t is Chapter chapter)
+            openChapter = chapter;
     }
 }

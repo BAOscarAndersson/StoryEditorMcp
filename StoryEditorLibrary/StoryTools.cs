@@ -14,24 +14,14 @@ public partial class StoryTools(string path)
         return chapters;
     }
 
-    public async Task<Chapter[]> AllChapters()
+    public ChapterId[] AllChapterIds()
     {
-        Task<ChapterOrError>[] t = Directory
+        return Directory
             .GetFiles(chapters)
             .Select(PathToChapterId)
             .Where(x => x is ChapterId)
             .Select(x => (ChapterId)x.Value)
-            .Select(Chapter)
             .ToArray();
-
-        ChapterOrError[] s = await Task.WhenAll(t);
-
-        Chapter[] v = s
-            .Where(x => x is Chapter)
-            .Select(x => (Chapter)x.Value)
-            .ToArray();
-
-        return v;
     }
 
     public static ChapterIdOrError PathToChapterId(string fullPath)

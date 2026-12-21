@@ -49,7 +49,7 @@ internal class ChapterWatcher : IDisposable
             .Select(UpdateChapterNamesAndPublishRefresh);
 
         changes = Observable
-            .Merge(changedStream, createdStream, deletedStream)
+            .Merge(changedStream, createdStream, deletedStream, refreshStream)
             .Where(x => x is ChapterChange)
             .Select(x => (ChapterChange)x.Value);
     }
@@ -82,9 +82,9 @@ internal class ChapterWatcher : IDisposable
             });
     }
 
-    public async Task<Chapter[]> AllChapters()
+    public ChapterId[] AllChapters()
     {
-        return await storyTools.AllChapters();
+        return storyTools.AllChapterIds();
     }
 
     public async Task<ChapterOrError> Chapter(ChapterId id)
