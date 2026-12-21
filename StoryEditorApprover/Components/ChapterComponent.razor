@@ -1,8 +1,20 @@
-﻿@using StoryEditorLibrary
+﻿@rendermode InteractiveServer
 
-@rendermode InteractiveServer
+<FluentButton Appearance="ButtonAppearance.Primary" Title="Open chapter" Id="hover">Open Chapter</FluentButton>
+<FluentMenu Trigger="hover" OpenOnHover="true">
+    <FluentMenuList>
+        @foreach (var id in chapterIds)
+        {
+            <FluentButton OnClick="@(async () => await HandleValueChange(id))">
+                @id.Id
+            </FluentButton>
+        }
+    </FluentMenuList>
+</FluentMenu>
 
-<FluentDataGrid Id="chapter" Items="@chapterIds" GridTemplateColumns="1fr" Style="height:204px;" TGridItem="@ChapterId">
-    <PropertyColumn Title="Name" Property="@(c => c.Id)" Align="DataGridCellAlignment.Start" />
-</FluentDataGrid>
 
+<FluentCard Width="50%">
+<FluentText>
+    @(OpenChapterText())
+</FluentText>
+</FluentCard>

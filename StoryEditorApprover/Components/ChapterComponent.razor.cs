@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using StoryEditorLibrary;
+using System.Runtime.CompilerServices;
 
 namespace StoryEditorApprover.Components;
 
@@ -8,7 +9,7 @@ public partial class ChapterComponent
     [Inject]
     ChapterWatcher? Watcher { get; set; } = null;
 
-    IQueryable<ChapterId>? chapterIds = null;
+    IQueryable<ChapterId> chapterIds = Array.Empty<ChapterId>().AsQueryable();
 
     Chapter? openChapter = null;
 
@@ -25,7 +26,41 @@ public partial class ChapterComponent
 
         ChapterId[] t = chapterWatcher.AllChapters();
 
-        chapterIds ??= t.AsQueryable();
+        SetChapterIds(t);
+    }
+
+    async Task HandleValueChange(ChapterId id)
+    {
+        if (Watcher is ChapterWatcher watcher)
+            await UpdateOpenChapter(id, watcher);
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    MarkupString OpenChapterText()
+    {
+        string? t = openChapter?.Text.Replace("\n", "<br />");
+
+        if (t is string s)
+            return (MarkupString)s;
+        else 
+            return (MarkupString)"""
+
+
+
+
+
+
+
+                """;
+    }
+
+    async Task UpdateOpenChapter(ChapterId id, ChapterWatcher watcher)
+    {
+        ChapterOrError t = await watcher.Chapter(id);
+
+        if (t is Chapter c)
+            openChapter = c;
     }
 
     async Task ProcessChapterUpdate(ChapterChange change)
@@ -53,7 +88,7 @@ public partial class ChapterComponent
 
         ChapterId[] t = Watcher.AllChapters();
 
-        chapterIds = t.AsQueryable();
+        SetChapterIds(t);
     }
 
     async Task Created(CreatedChapter e)
@@ -86,7 +121,7 @@ public partial class ChapterComponent
         if (chapterIds is not null)
             t = [.. t, .. chapterIds];
 
-        chapterIds = t.AsQueryable();
+        SetChapterIds(t);
     }
 
 
@@ -99,7 +134,7 @@ public partial class ChapterComponent
 
         t.Remove(id);
 
-        chapterIds = t.AsQueryable();
+        SetChapterIds(t);
     }
 
 
@@ -109,5 +144,10 @@ public partial class ChapterComponent
 
         if (t is Chapter chapter)
             openChapter = chapter;
+    }
+
+    void SetChapterIds(IEnumerable<ChapterId> newChapterIds)
+    {
+        chapterIds = newChapterIds.OrderBy(x => x.Id).AsQueryable();
     }
 }
