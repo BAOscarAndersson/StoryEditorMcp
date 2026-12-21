@@ -3,11 +3,12 @@
 namespace StoryEditorLibrary;
 
 public record SuggestedEdit(
-    int Chapter,
+    ChapterId ChapterId,
     string Original,
     string Edit,
     string Reason,
-    string? Accepted = "")
+    string? Accepted = "",
+    int? StartIndex = null)
 {
     const string accepted = "y";
     const string rejected = "n";
@@ -26,7 +27,7 @@ public record SuggestedEdit(
                 """;
     }
 
-    public static SuggestedEdit? FromHtmlComment(int chapter, string htmlComment)
+    public static SuggestedEdit? FromHtmlComment(ChapterId id, string htmlComment)
     {
         try
         {
@@ -38,7 +39,7 @@ public record SuggestedEdit(
             string acceptedRow = t[4];
 
             var edit = new SuggestedEdit(
-                chapter,
+                id,
                 V(origRow),
                 V(editRow),
                 V(reasonRow),
@@ -85,6 +86,14 @@ public record SuggestedEdit(
     internal bool Rejected()
     {
         return Accepted is rejected;
+    }
+
+    internal int? EndIndex()
+    {
+        if (StartIndex is null)
+            return null;
+
+        return StartIndex + Original.Length;
     }
 }
 

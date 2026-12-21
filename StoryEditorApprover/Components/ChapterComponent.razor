@@ -9,15 +9,15 @@ CURRENTCOUNT:
 </FluentDataGrid> *@
 
 <div class="document-view">
-    @if (chapterNames is null)
+    @if (chapters is null)
     {
         <p>Loading chapters...</p>
     }
     else
     {
-        @foreach (var chapterEntry in chapterNames)
+        @foreach (var chapterEntry in chapters)
         {
-            @chapterEntry
+            @chapterEntry.Id.Id
             <br />
         }
     }

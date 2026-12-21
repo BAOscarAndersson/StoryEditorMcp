@@ -14,16 +14,62 @@ public partial class StoryTools(string path)
         return chapters;
     }
 
-    public string[] AllChapters()
+    public async Task<Chapter[]> AllChapters()
     {
-        return Directory.GetFiles(chapters);
+        Task<ChapterOrError>[] t = Directory
+            .GetFiles(chapters)
+            .Select(PathToChapterId)
+            .Where(x => x is ChapterId)
+            .Select(x => (ChapterId)x.Value)
+            .Select(Chapter)
+            .ToArray();
+
+        ChapterOrError[] s = await Task.WhenAll(t);
+
+        Chapter[] v = s
+            .Where(x => x is Chapter)
+            .Select(x => (Chapter)x.Value)
+            .ToArray();
+
+        return v;
     }
 
-    public async Task<StringOrError> ApplyApprovedSuggestions(int chapter)
+    public static ChapterIdOrError PathToChapterId(string fullPath)
     {
         try
         {
-            StringOrError t = await ApplyAllApprovedEdits(chapter);
+            string fileName = Path.GetFileName(fullPath);
+
+            string[] t = fileName.Split(" ");
+
+            if (t.Length != 2 || t[0] != "Chapter")
+                return Error();
+
+            string[] s = t[1].Split(".");
+
+            if (s.Length != 2 || s[1] != "md")
+                return Error();
+
+            int id = int.Parse(s[0]);
+
+            return new ChapterId(id);
+        }
+        catch
+        {
+            return Error();
+        }
+
+        static Error Error()
+        {
+            return new Error("Not a chapter name");
+        }
+    }
+
+    public async Task<StringOrError> ApplyApprovedSuggestions(ChapterId id)
+    {
+        try
+        {
+            StringOrError t = await ApplyAllApprovedEdits(id);
 
             return t;
         }
@@ -35,9 +81,14 @@ public partial class StoryTools(string path)
 
     public async Task<StringOrError> ReadChapter(int chapter)
     {
+        return await ReadChapter(new ChapterId(chapter));
+    }
+
+    public async Task<StringOrError> ReadChapter(ChapterId id)
+    {
         try
         {
-            string filePath = PathToChapter(chapter);
+            string filePath = PathToChapter(id);
 
             return await File.ReadAllTextAsync(filePath);
         }
@@ -80,7 +131,7 @@ public partial class StoryTools(string path)
 
         try
         {
-            string path = PathToChapter(suggestedEdit.Chapter);
+            string path = PathToChapter(suggestedEdit.ChapterId);
 
             string t = await File.ReadAllTextAsync(path);
 
@@ -98,16 +149,27 @@ public partial class StoryTools(string path)
         }
     }
 
-    static bool ContainsAnyHtmlCrap(params string[] strings)
+    public async Task<ChapterOrError> Chapter(ChapterId id)
     {
-        foreach (string s in strings)
-            if (s != WebUtility.HtmlEncode(s))
-                return true;
+        StringOrError t = await ReadChapter(id);
 
-        return false;
+        return t switch
+        {
+            string s => Chapter(id, s),
+            Error e => e
+        };
     }
 
-    static IntOrError FindSingleOccurrence(string chapter, string toEdit)
+    static ChapterOrError Chapter(ChapterId id, string chapter)
+    {
+        string displayText = ChapterWithoutSuggestedEdits(chapter);
+
+        SuggestedEdit[] ss = SuggestedEdits(chapter, id, displayText);
+
+        return new Chapter(id, displayText, ss);
+    }
+
+    public static IntOrError FindSingleOccurrence(string chapter, string toEdit)
     {
         if (string.IsNullOrEmpty(toEdit))
             return new Error("The edit can not be empty.");
@@ -124,6 +186,55 @@ public partial class StoryTools(string path)
             return new Error("There are multiple occurrences of the edit. It must be unique.");
     }
 
+    static SuggestedEdit[] SuggestedEdits(string chapterText, ChapterId id, string displayText)
+    {
+        if (string.IsNullOrWhiteSpace(chapterText))
+            return [];
+
+        Regex? regex = SuggestedEditRegex.HtmlCommentRegex;
+        MatchCollection matches = regex.Matches(chapterText);
+
+        SuggestedEdit[] ss = matches
+            .Select(x => x.Value)
+            .Where(x => x is not null)
+            .Select(StringToEdit)
+            .Where(x => x is not null)
+            .Select(x => x!)
+            .ToArray();
+
+        return ss;
+
+        SuggestedEdit? StringToEdit(string x)
+        {
+            SuggestedEdit? t = SuggestedEdit.FromHtmlComment(id, x);
+
+            if (t is null)
+                return null;
+
+            IntOrError ie = FindSingleOccurrence(displayText, t.Edit);
+
+            if (ie is int i)
+                return t with { StartIndex = i };
+            else
+                return null;
+        }
+    }
+
+    static string ChapterWithoutSuggestedEdits(string chapter)
+    {
+        string cleanedString = SuggestedEditRegex.HtmlCommentRegex.Replace(chapter, "");
+        return cleanedString;
+    }
+
+    static bool ContainsAnyHtmlCrap(params string[] strings)
+    {
+        foreach (string s in strings)
+            if (s != WebUtility.HtmlEncode(s))
+                return true;
+
+        return false;
+    }
+
     async Task<StringOrError> TryApplySuggestedEdit(
         string chapter,
         int index,
@@ -137,7 +248,7 @@ public partial class StoryTools(string path)
 
         string editedChapter = before + edit + after;
 
-        string chapterPath = PathToChapter(suggestedEdit.Chapter);
+        string chapterPath = PathToChapter(suggestedEdit.ChapterId);
 
         try
         {
@@ -151,17 +262,17 @@ public partial class StoryTools(string path)
         }
     }
 
-    string PathToChapter(int chapter)
+    string PathToChapter(ChapterId chapter)
     {
-        return Path.Combine(chapters, $"Chapter {chapter}.md");
+        return Path.Combine(chapters, $"Chapter {chapter.Id}.md");
     }
 
-    string PathToRejected(int chapter)
+    string PathToRejected(ChapterId chapter)
     {
         return Path.Combine(rejectedEdits, $"Chapter {chapter}.md");
     }
 
-    async Task<StringOrError> ApplyAllApprovedEdits(int chapter)
+    async Task<StringOrError> ApplyAllApprovedEdits(ChapterId chapter)
     {
         string path = PathToChapter(chapter);
 
@@ -195,11 +306,11 @@ public partial class StoryTools(string path)
 
     async Task MoveToRejected(SuggestedEdit suggestedEdit, string editedChapter)
     {
-        string rejectedPath = PathToRejected(suggestedEdit.Chapter);
+        string rejectedPath = PathToRejected(suggestedEdit.ChapterId);
 
         File.AppendAllText(rejectedPath, suggestedEdit.AsHtmlComment() + Environment.NewLine);
 
-        string chapterPath = PathToChapter(suggestedEdit.Chapter);
+        string chapterPath = PathToChapter(suggestedEdit.ChapterId);
 
         await File.WriteAllTextAsync(chapterPath, editedChapter);
     }
@@ -213,7 +324,7 @@ public partial class StoryTools(string path)
 
         string editedChapter = CollapseNewlines(before + edit + after);
 
-        string chapterPath = PathToChapter(suggestedEdit.Chapter);
+        string chapterPath = PathToChapter(suggestedEdit.ChapterId);
 
         await File.WriteAllTextAsync(chapterPath, editedChapter);
     }
@@ -222,15 +333,15 @@ public partial class StoryTools(string path)
     {
         return ThreeOrMoreNewlines.Replace(input, match =>
         {
-            if (match.Value.StartsWith("\r\n")) 
+            if (match.Value.StartsWith("\r\n"))
                 return "\r\n\r\n";
-            else 
+            else
                 return "\n\n";
         });
     }
 
     static (SuggestedEdit suggestedEdit, string modifiedChapter)?
-        ExtractFirstSuggestion(string chapterText, int chapter)
+        ExtractFirstSuggestion(string chapterText, ChapterId id)
     {
         if (string.IsNullOrWhiteSpace(chapterText))
             return null;
@@ -248,7 +359,7 @@ public partial class StoryTools(string path)
         if (t is null)
             return null;
 
-        SuggestedEdit? se = SuggestedEdit.FromHtmlComment(chapter, t);
+        SuggestedEdit? se = SuggestedEdit.FromHtmlComment(id, t);
 
         if (se is null)
             return null;

@@ -8,14 +8,11 @@ internal class ChapterWatcher : IDisposable
     readonly Observable<ChapterChangeType> changes;
     readonly FileSystemWatcher watcher;
     IDisposable? _fileWatchSubscription;
-    HashSet<string> chapterNames;
     readonly StoryTools storyTools;
 
     internal ChapterWatcher(StoryTools storyTools)
     {
         this.storyTools = storyTools;
-
-        chapterNames = storyTools.AllChapters().ToHashSet();
 
         string path = storyTools.ChaptersPath();
 
@@ -31,21 +28,21 @@ internal class ChapterWatcher : IDisposable
                 h => (sender, e) => h(e),
                 x => watcher.Changed += x,
                 x => watcher.Changed -= x)
-            .Select(x => (ChapterChangeType)new ChangedChapter(x.FullPath));
+            .Select(x => ChangeType(x, y => new ChangedChapter(y)));
 
         Observable<ChapterChangeType> createdStream = Observable
             .FromEvent<FileSystemEventHandler, FileSystemEventArgs>(
                 h => (sender, e) => h(e),
                 x => watcher.Created += x,
                 x => watcher.Created -= x)
-            .Select(x => (ChapterChangeType)new CreatedChapter(x.FullPath));
+            .Select(x => ChangeType(x, y => new CreatedChapter(y)));
 
         Observable<ChapterChangeType> deletedStream = Observable
             .FromEvent<FileSystemEventHandler, FileSystemEventArgs>(
                 h => (sender, e) => h(e),
                 x => watcher.Deleted += x,
                 x => watcher.Deleted -= x)
-            .Select(x => (ChapterChangeType)new DeletedChapter(x.FullPath));
+            .Select(x => ChangeType(x, y => new DeletedChapter(y)));
 
         Observable<ChapterChangeType> refreshStream = Observable
             .Interval(TimeSpan.FromMinutes(1))
@@ -56,10 +53,20 @@ internal class ChapterWatcher : IDisposable
         this.storyTools = storyTools;
     }
 
+    static ChapterChangeType ChangeType(
+        FileSystemEventArgs x,
+        Func<ChapterId, ChapterChangeType> onSuccess)
+    {
+        ChapterIdOrError r = StoryTools.PathToChapterId(x.FullPath);
+
+        if (r is ChapterId id)
+            return onSuccess(id);
+        else
+            return new NotChapterChange();
+    }
+
     ChapterChangeType UpdateChapterNamesAndPublishRefresh(Unit _)
     {
-        chapterNames = storyTools.AllChapters().ToHashSet();
-
         return new CompleteRefresh();
     }
 
@@ -74,9 +81,14 @@ internal class ChapterWatcher : IDisposable
             });
     }
 
-    public HashSet<string> AllChapters()
+    public async Task<Chapter[]> AllChapters()
     {
-        return chapterNames;
+        return await storyTools.AllChapters();
+    }
+
+    public async Task<ChapterOrError> Chapter(ChapterId id)
+    {
+        return await storyTools.Chapter(id);
     }
 
     public void Dispose()
