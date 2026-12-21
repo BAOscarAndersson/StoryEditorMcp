@@ -1,4 +1,5 @@
 using Microsoft.FluentUI.AspNetCore.Components;
+using R3;
 using StoryEditorApprover;
 using StoryEditorApprover.Components;
 
@@ -11,6 +12,8 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddFluentUIComponents();
+
+builder.Services.AddBlazorR3();
 
 builder.Services.AddStoryTools(builder.Configuration);
 
