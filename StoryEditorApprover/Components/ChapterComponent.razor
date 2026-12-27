@@ -1,5 +1,7 @@
 ﻿@rendermode InteractiveServer
 
+@using StoryEditorLibrary
+
 <FluentButton Appearance="ButtonAppearance.Primary" Title="Open chapter" Id="hover">Open Chapter</FluentButton>
 <FluentMenu Trigger="hover" OpenOnHover="true">
     <FluentMenuList>
@@ -12,9 +14,23 @@
     </FluentMenuList>
 </FluentMenu>
 
+<FluentPopover AnchorId="@CurrentSuggestionNr" @bind-Opened="@IsOpened">
+    @currentSuggestion
+</FluentPopover>
 
 <FluentCard Width="50%">
-<FluentText>
-    @(OpenChapterText())
-</FluentText>
+    @foreach (var item in openChapterContent)
+    {
+        if (item is MarkupString)
+        {
+            <FluentText>
+                @(OpenChapterText())
+            </FluentText>
+        }
+        else if (item is SuggestedEdit)
+        {
+            <FluentButton Id="@($"SuggestionNrId1")" OnClick="@(() => ClickedOn(1))" Appearance="ButtonAppearance.Transparent">This is another thing, another edit suggestion.</FluentButton>
+        }
+
+    }
 </FluentCard>

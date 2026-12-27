@@ -1,4 +1,6 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 namespace StoryEditorLibrary;
 
@@ -15,15 +17,12 @@ public record SuggestedEdit(
 
     public string AsHtmlComment()
     {
+        string? json = JsonSerializer.Serialize(this);
+
         return $"""
-
                 <!-- 
-                Orig: {Original}
-                Edit: {Edit}
-                Reason: {Reason}
-                Accepted: {Accepted}
+                {json}
                 -->
-
                 """;
     }
 
@@ -31,46 +30,21 @@ public record SuggestedEdit(
     {
         try
         {
-            string[] t = Lines(htmlComment);
+            ReadOnlySpan<char> json = htmlComment
+                .AsSpan()
+                [4..^3];
 
-            string origRow = t[1];
-            string editRow = t[2];
-            string reasonRow = t[3];
-            string acceptedRow = t[4];
+            SuggestedEdit? t = JsonSerializer.Deserialize<SuggestedEdit>(json);
 
-            var edit = new SuggestedEdit(
-                id,
-                V(origRow),
-                V(editRow),
-                V(reasonRow),
-                V(acceptedRow));
-
-            return edit;
-
-            static string V(string s)
-            {
-                return s.Split(':')[1].TrimStart().TrimEnd();
-            }
+            if (t is SuggestedEdit se)
+                return se with { ChapterId = id };
+            else
+                return null;
         }
         catch
         {
             return null;
         }
-    }
-
-    private static string[] Lines(string htmlComment)
-    {
-        string[] t = htmlComment.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-
-        if (t.Length == 6)
-            return t;
-
-        t = htmlComment.Split("\n", StringSplitOptions.RemoveEmptyEntries);
-
-        if (t.Length == 6)
-            return t;
-
-        throw new Exception("new lines are messed up.");
     }
 
     internal bool ApprovedOrRejected()

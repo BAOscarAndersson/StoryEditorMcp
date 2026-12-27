@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Components;
 using StoryEditorLibrary;
-using System.Runtime.CompilerServices;
 
 namespace StoryEditorApprover.Components;
 
@@ -13,11 +12,32 @@ public partial class ChapterComponent
 
     Chapter? openChapter = null;
 
+    ChapterContent[] openChapterContent = [];
+
+    string[] suggestions = ["Some suggestion, the first one to be precise.", "Another suggestion and this time it is the second one."];
+
+    string currentSuggestion = "";
+
+    string CurrentSuggestionNr = "";
+
+    bool IsOpened;
+
 
     protected override async Task OnInitializedAsync()
     {
         if (Watcher is ChapterWatcher t)
             await InitWatcherThings(t);
+    }
+
+    void ClickedOn(int suggestionNr)
+    {
+        IsOpened = !IsOpened;
+
+        if (IsOpened)
+        {
+            CurrentSuggestionNr = $"SuggestionNrId{suggestionNr}";
+            currentSuggestion = suggestions[suggestionNr];
+        }
     }
 
     async Task InitWatcherThings(ChapterWatcher chapterWatcher)
@@ -41,9 +61,15 @@ public partial class ChapterComponent
     {
         string? t = openChapter?.Text.Replace("\n", "<br />");
 
-        if (t is string s)
+        string? v =
+        $"""
+            {openChapter?.Text}
+        """;
+
+
+        if (v is string s)
             return (MarkupString)s;
-        else 
+        else
             return (MarkupString)"";
     }
 
@@ -52,7 +78,16 @@ public partial class ChapterComponent
         ChapterOrError t = await watcher.Chapter(id);
 
         if (t is Chapter c)
+        {
             openChapter = c;
+
+            var se = openChapter.Edits.FirstOrDefault();
+
+            if (se is SuggestedEdit suggested)
+                openChapterContent = [suggested, OpenChapterText()];
+            else
+                openChapterContent = [OpenChapterText()];
+        }
     }
 
     async Task ProcessChapterUpdate(ChapterChange change)
@@ -132,7 +167,7 @@ public partial class ChapterComponent
 
     async Task ReloadOpenChapter(ChapterWatcher watcher, ChapterId id)
     {
-        var t = await watcher.Chapter(id);
+        ChapterOrError t = await watcher.Chapter(id);
 
         if (t is Chapter chapter)
             openChapter = chapter;

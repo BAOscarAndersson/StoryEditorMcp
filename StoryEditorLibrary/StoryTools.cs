@@ -201,7 +201,7 @@ public partial class StoryTools(string path)
             if (t is null)
                 return null;
 
-            IntOrError ie = FindSingleOccurrence(displayText, t.Edit);
+            IntOrError ie = FindSingleOccurrence(displayText, t.Original);
 
             if (ie is int i)
                 return t with { StartIndex = i };
@@ -219,10 +219,16 @@ public partial class StoryTools(string path)
     static bool ContainsAnyHtmlCrap(params string[] strings)
     {
         foreach (string s in strings)
-            if (s != WebUtility.HtmlEncode(s))
+            if (ContainsAnyHtmlCrap(s))
                 return true;
 
         return false;
+    }
+
+    static bool ContainsAnyHtmlCrap(string s)
+    {
+        const string htmlChars = "<>&";
+        return s.Any(htmlChars.Contains);
     }
 
     async Task<StringOrError> TryApplySuggestedEdit(

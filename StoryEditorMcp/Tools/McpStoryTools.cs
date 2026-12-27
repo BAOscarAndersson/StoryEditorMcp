@@ -23,7 +23,9 @@ internal class McpStoryTools
         [Description("This is the suggestion for an edit.")] string edit,
         [Description("This is the reason why the edited is needed.")] string reason)
     {
-        SuggestedEdit s = new(chapter, original, edit, reason);
+        ChapterId chapterId = new(chapter);
+
+        SuggestedEdit s = new(chapterId, original, edit, reason);
 
         StringOrError t = await storyTools.SuggestEdit(s);
 

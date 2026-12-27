@@ -11,7 +11,9 @@ internal class McpApplyEdit
     StoryTools storyTools,
     [Description("Chapter number")] int chapter)
     {
-        StringOrError t = await storyTools.ApplyApprovedSuggestions(chapter);
+        ChapterId chapterId = new(chapter);
+
+        StringOrError t = await storyTools.ApplyApprovedSuggestions(chapterId);
 
         return t.ToCallToolResult();
     }
