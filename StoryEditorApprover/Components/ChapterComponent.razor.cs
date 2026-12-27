@@ -44,15 +44,7 @@ public partial class ChapterComponent
         if (t is string s)
             return (MarkupString)s;
         else 
-            return (MarkupString)"""
-
-
-
-
-
-
-
-                """;
+            return (MarkupString)"";
     }
 
     async Task UpdateOpenChapter(ChapterId id, ChapterWatcher watcher)
