@@ -12,11 +12,9 @@ public partial class ChapterComponent
 
     Chapter? openChapter = null;
 
-    ChapterContent[] openChapterContent = [];
+    List<ChapterContent> openChapterContent = [];
 
-    string[] suggestions = ["Some suggestion, the first one to be precise.", "Another suggestion and this time it is the second one."];
-
-    string currentSuggestion = "";
+    SuggestedEdit? currentSuggestion = null;
 
     string CurrentSuggestionNr = "";
 
@@ -29,14 +27,19 @@ public partial class ChapterComponent
             await InitWatcherThings(t);
     }
 
-    void ClickedOn(int suggestionNr)
+    void ClickedOn(SuggestedEdit suggestedEdit)
     {
-        IsOpened = !IsOpened;
+        int? suggestionNr = suggestedEdit.StartIndex;
 
-        if (IsOpened)
+        if (suggestionNr is int i)
         {
-            CurrentSuggestionNr = $"SuggestionNrId{suggestionNr}";
-            currentSuggestion = suggestions[suggestionNr];
+            IsOpened = !IsOpened;
+
+            if (IsOpened)
+            {
+                CurrentSuggestionNr = suggestedEdit.Id;
+                currentSuggestion = suggestedEdit;
+            }
         }
     }
 
@@ -57,22 +60,6 @@ public partial class ChapterComponent
         await InvokeAsync(StateHasChanged);
     }
 
-    MarkupString OpenChapterText()
-    {
-        string? t = openChapter?.Text.Replace("\n", "<br />");
-
-        string? v =
-        $"""
-            {openChapter?.Text}
-        """;
-
-
-        if (v is string s)
-            return (MarkupString)s;
-        else
-            return (MarkupString)"";
-    }
-
     async Task UpdateOpenChapter(ChapterId id, ChapterWatcher watcher)
     {
         ChapterOrError t = await watcher.Chapter(id);
@@ -81,12 +68,7 @@ public partial class ChapterComponent
         {
             openChapter = c;
 
-            var se = openChapter.Edits.FirstOrDefault();
-
-            if (se is SuggestedEdit suggested)
-                openChapterContent = [suggested, OpenChapterText()];
-            else
-                openChapterContent = [OpenChapterText()];
+            openChapterContent = openChapter.Content();
         }
     }
 
@@ -116,6 +98,9 @@ public partial class ChapterComponent
         ChapterId[] t = Watcher.AllChapters();
 
         SetChapterIds(t);
+
+        if (openChapter?.Id is ChapterId id)
+            await UpdateOpenChapter(id, Watcher);
     }
 
     async Task Created(CreatedChapter e)
@@ -138,7 +123,7 @@ public partial class ChapterComponent
     async Task Changed(ChangedChapter e)
     {
         if (Watcher is ChapterWatcher watcher && openChapter?.Id == e.Id)
-            await ReloadOpenChapter(watcher, e.Id);
+            await UpdateOpenChapter(e.Id, watcher);
     }
 
     void AddChapter(ChapterId chapter)
@@ -162,15 +147,6 @@ public partial class ChapterComponent
         t.Remove(id);
 
         SetChapterIds(t);
-    }
-
-
-    async Task ReloadOpenChapter(ChapterWatcher watcher, ChapterId id)
-    {
-        ChapterOrError t = await watcher.Chapter(id);
-
-        if (t is Chapter chapter)
-            openChapter = chapter;
     }
 
     void SetChapterIds(IEnumerable<ChapterId> newChapterIds)

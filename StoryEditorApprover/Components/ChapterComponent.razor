@@ -15,21 +15,34 @@
 </FluentMenu>
 
 <FluentPopover AnchorId="@CurrentSuggestionNr" @bind-Opened="@IsOpened">
-    @currentSuggestion
+    <FluentStack VerticalGap="12px" Style="max-width: 500px;" Orientation="Orientation.Vertical">
+        Original:
+        <FluentCard>
+            @currentSuggestion?.Original
+        </FluentCard>
+        Edit:
+        <FluentCard>
+            @currentSuggestion?.Edit
+        </FluentCard>
+        Reason:
+        <FluentCard>
+            @currentSuggestion?.Reason
+        </FluentCard>
+    </FluentStack>
 </FluentPopover>
 
 <FluentCard Width="50%">
     @foreach (var item in openChapterContent)
     {
-        if (item is MarkupString)
+        if (item is MarkupString markup)
         {
             <FluentText>
-                @(OpenChapterText())
+                @(markup)
             </FluentText>
         }
-        else if (item is SuggestedEdit)
+        else if (item is SuggestedEdit se)
         {
-            <FluentButton Id="@($"SuggestionNrId1")" OnClick="@(() => ClickedOn(1))" Appearance="ButtonAppearance.Transparent">This is another thing, another edit suggestion.</FluentButton>
+            <FluentButton Id="@(se.Id)" Padding="0% 0;" OnClick="@(() => ClickedOn(se))" Appearance="ButtonAppearance.Transparent" Color="@(se.Colour)">@(se.Original)</FluentButton>
         }
 
     }

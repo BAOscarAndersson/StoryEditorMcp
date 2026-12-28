@@ -47,7 +47,7 @@ public record SuggestedEdit(
         }
     }
 
-    internal bool ApprovedOrRejected()
+    public bool ApprovedOrRejected()
     {
         return Accepted is accepted or rejected;
     }
