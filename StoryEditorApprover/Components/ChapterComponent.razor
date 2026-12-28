@@ -2,8 +2,8 @@
 
 @using StoryEditorLibrary
 
-<FluentButton Appearance="ButtonAppearance.Primary" Title="Open chapter" Id="hover">Open Chapter</FluentButton>
-<FluentMenu Trigger="hover" OpenOnHover="true">
+<FluentButton Appearance="ButtonAppearance.Primary" Title="Open chapter" Id="menubutton">Open Chapter</FluentButton>
+<FluentMenu Trigger="menubutton">
     <FluentMenuList>
         @foreach (var id in chapterIds)
         {

@@ -39,6 +39,9 @@ static class SuggestedEditAndChapterExtensions
             string text = chapter.Text;
             List<ChapterContent> chapterContents = [];
 
+            if (edits.Count == 0)
+                return [ToMarkup(text)];
+
             foreach (SuggestedEdit edit in edits)
             {
                 ReadOnlySpan<char> b = PartBeforeEdit(text, edit);
