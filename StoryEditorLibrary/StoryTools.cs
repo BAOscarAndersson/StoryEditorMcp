@@ -55,7 +55,7 @@ public partial class StoryTools(string path)
         }
     }
 
-    public async Task<StringOrError> ApplyApprovedSuggestions(ChapterId id)
+    public async Task<StringOrError> ApplyApprovedEdits(ChapterId id)
     {
         try
         {
@@ -137,6 +137,49 @@ public partial class StoryTools(string path)
         {
             return new Error("Could not add edit suggestion.", ex);
         }
+    }
+
+    public async Task<StringOrError> ApproveEdit(SuggestedEdit suggestedEdit)
+    {
+        SuggestedEdit approvedEdit = suggestedEdit.Approved();
+
+        return await UpdateEdit(approvedEdit);
+    }
+
+    public async Task<StringOrError> RejectEdit(SuggestedEdit suggestedEdit)
+    {
+        SuggestedEdit rejectedEdit = suggestedEdit.Rejected();
+
+        return await UpdateEdit(rejectedEdit);
+    }
+
+    async Task<StringOrError> UpdateEdit(SuggestedEdit suggestedEdit)
+    {
+        ChapterId id = suggestedEdit.ChapterId;
+        int? i = suggestedEdit.StartIndex;
+
+        StringOrError c = await ReadChapter(id);
+
+        if (c is string chapter && i is int index)
+        {
+            CommentAndChapterOrError t = GetCommentBeforeIndex(chapter, index);
+
+            if (t is CommentAndChapter cc)
+            {
+                string comment = cc.Comment;
+
+                SuggestedEdit? oldSuggestion = SuggestedEdit.FromHtmlComment(id, comment);
+
+                if (oldSuggestion is null)
+                    return new Error("The old edit was not found");
+
+                string chapterWithoutEditComment = cc.Chapter;
+
+                return await TryApplySuggestedEdit(chapterWithoutEditComment, index, suggestedEdit);
+            }
+        }
+
+        return new Error("The edit was not found");
     }
 
     public async Task<ChapterOrError> Chapter(ChapterId id)
@@ -282,7 +325,7 @@ public partial class StoryTools(string path)
 
             if (se is (SuggestedEdit suggestedEdit, string modifiedChapter))
             {
-                if (suggestedEdit.Rejected())
+                if (suggestedEdit.IsRejected())
                     await MoveToRejected(suggestedEdit, modifiedChapter);
                 else
                 {
@@ -360,7 +403,7 @@ public partial class StoryTools(string path)
         if (se is null)
             return null;
 
-        if (!se.ApprovedOrRejected())
+        if (!se.IsApprovedOrRejected())
             return null;
 
         int i = chapterText.IndexOf(t);
@@ -373,6 +416,32 @@ public partial class StoryTools(string path)
         return (se, modifiedChapter);
     }
 
+    public CommentAndChapterOrError GetCommentBeforeIndex(string chapter, int index)
+    {
+        if (index < 0 
+               || index + 4 > chapter.Length 
+               || chapter.Substring(index, 4) != "<!--")
+        {
+            return new Error("chapter too short or index outside of chapter.");
+        }
+
+        int endMarkerIndex = chapter.IndexOf("-->", index + 4);
+
+        if (endMarkerIndex == -1)
+            return new Error("Unclosed comment");
+
+        int endIndex = endMarkerIndex + 3;
+
+        int commentLength = endIndex - index;
+        string comment = chapter.Substring(index, commentLength);
+
+        string chapterWithoutComment = chapter.Remove(index, commentLength);
+
+        return new CommentAndChapter(comment, chapterWithoutComment);       
+    }
+
+
     [GeneratedRegex(@"(?:\r\n|\n){3,}")]
     static partial Regex ThreeOrMoreNewlines { get; }
+
 }

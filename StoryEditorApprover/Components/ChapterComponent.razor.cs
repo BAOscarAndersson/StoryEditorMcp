@@ -43,6 +43,37 @@ public partial class ChapterComponent
         }
     }
 
+    async Task RejectCurrentSuggestion()
+    {
+        if (currentSuggestion is SuggestedEdit edit && Watcher is ChapterWatcher watcher)
+            await Reject(edit, watcher);
+
+        await UpdateOpenChapter();
+
+        IsOpened = false;
+    }
+
+    async Task ApproveCurrentSuggestion()
+    {
+        if (currentSuggestion is SuggestedEdit edit && Watcher is ChapterWatcher watcher)
+            await Approve(edit, watcher);
+
+        await UpdateOpenChapter();
+
+        IsOpened = false;
+    }
+
+    static async Task Reject(SuggestedEdit edit, ChapterWatcher watcher)
+    {
+        await watcher.Reject(edit);
+    }
+
+    static async Task Approve(SuggestedEdit edit, ChapterWatcher watcher)
+    {
+        await watcher.Approve(edit);
+    }
+
+
     async Task InitWatcherThings(ChapterWatcher chapterWatcher)
     {
         chapterWatcher.Init(ProcessChapterUpdate);
@@ -70,6 +101,12 @@ public partial class ChapterComponent
 
             openChapterContent = openChapter.Content();
         }
+    }
+
+    async Task UpdateOpenChapter()
+    {
+        if (openChapter?.Id is ChapterId id && Watcher is ChapterWatcher watcher)
+            await UpdateOpenChapter(id, watcher);
     }
 
     async Task ProcessChapterUpdate(ChapterChange change)

@@ -22,7 +22,7 @@ static class SuggestedEditAndChapterExtensions
         {
             get
             {
-                if (se.ApprovedOrRejected())
+                if (se.IsApprovedOrRejected())
                     return "var(--colorStatusSuccessBackground3)"; 
                 else
                     return "var(--colorStatusDangerBackground3)";

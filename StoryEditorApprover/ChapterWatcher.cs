@@ -92,6 +92,15 @@ internal class ChapterWatcher : IDisposable
         return await storyTools.Chapter(id);
     }
 
+    public async Task<StringOrError> Approve(SuggestedEdit edit)
+    {
+        return await storyTools.ApproveEdit(edit);
+    }
+    public async Task<StringOrError> Reject(SuggestedEdit edit)
+    {
+        return await storyTools.RejectEdit(edit);
+    }
+
     public void Dispose()
     {
         watcher.Dispose();

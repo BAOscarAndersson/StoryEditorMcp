@@ -13,7 +13,7 @@ internal class McpApplyEdit
     {
         ChapterId chapterId = new(chapter);
 
-        StringOrError t = await storyTools.ApplyApprovedSuggestions(chapterId);
+        StringOrError t = await storyTools.ApplyApprovedEdits(chapterId);
 
         return t.ToCallToolResult();
     }

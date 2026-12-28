@@ -43,10 +43,12 @@
                         contenteditable="false"
                         Value="@currentSuggestion?.Reason" />
 
+        status: @currentSuggestion?.Status
+
         <FluentStack Orientation="Orientation.Horizontal">
-            <FluentButton Appearance="ButtonAppearance.Primary">Accept</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@ApproveCurrentSuggestion">Approve</FluentButton>
             <FluentStack HorizontalAlignment="HorizontalAlignment.End">
-                <FluentButton BackgroundColor="var(--colorStatusDangerBackground3)" >Reject</FluentButton>
+                <FluentButton BackgroundColor="var(--colorStatusDangerBackground3)" OnClick="@RejectCurrentSuggestion">Reject</FluentButton>
             </FluentStack>
         </FluentStack>
     </FluentStack>

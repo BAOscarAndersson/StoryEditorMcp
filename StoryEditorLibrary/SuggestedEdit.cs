@@ -1,6 +1,5 @@
 ﻿using System.Text.Json;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 
 namespace StoryEditorLibrary;
 
@@ -9,7 +8,7 @@ public record SuggestedEdit(
     string Original,
     string Edit,
     string Reason,
-    string? Accepted = "",
+    string? Accepted = "u",
     int? StartIndex = null)
 {
     const string accepted = "y";
@@ -47,17 +46,17 @@ public record SuggestedEdit(
         }
     }
 
-    public bool ApprovedOrRejected()
+    public bool IsApprovedOrRejected()
     {
         return Accepted is accepted or rejected;
     }
 
-    internal bool Approved()
+    internal bool IsApproved()
     {
         return Accepted is accepted;
     }
 
-    internal bool Rejected()
+    internal bool IsRejected()
     {
         return Accepted is rejected;
     }
@@ -68,6 +67,29 @@ public record SuggestedEdit(
             return null;
 
         return StartIndex + Original.Length;
+    }
+
+    internal SuggestedEdit Rejected()
+    {
+        return this with { Accepted = rejected };
+    }
+
+    internal SuggestedEdit Approved()
+    {
+        return this with { Accepted = accepted };
+    }
+
+    public string Status
+    {
+        get
+        {
+            return Accepted switch
+            {
+                "y" => "Approved",
+                "n" => "Rejected",
+                _ => "Undecided"
+            };
+        }
     }
 }
 
