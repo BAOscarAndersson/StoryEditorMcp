@@ -15,19 +15,40 @@
 </FluentMenu>
 
 <FluentPopover AnchorId="@CurrentSuggestionNr" @bind-Opened="@IsOpened">
-    <FluentStack VerticalGap="12px" Style="max-width: 500px;" Orientation="Orientation.Vertical">
-        Original:
-        <FluentCard>
-            @currentSuggestion?.Original
-        </FluentCard>
-        Edit:
-        <FluentCard>
-            @currentSuggestion?.Edit
-        </FluentCard>
-        Reason:
-        <FluentCard>
-            @currentSuggestion?.Reason
-        </FluentCard>
+    <FluentStack VerticalGap="12px" Style="width: 500px;" Orientation="Orientation.Vertical">
+        <FluentTextArea Appearance="@TextAreaAppearance.FilledLighterShadow"
+                        Size="@TextAreaSize.Small"
+                        Label="Original"
+                        Width="100%"
+                        AutoResize="true"
+                        ReadOnly="true"
+                        contenteditable="false"
+                        Value="@currentSuggestion?.Original" />
+
+        <FluentTextArea Appearance="@TextAreaAppearance.FilledLighterShadow"
+                        Size="@TextAreaSize.Small"
+                        Label="Edit"
+                        Width="100%"
+                        ReadOnly="true"
+                        AutoResize="true"
+                        contenteditable="false"
+                        Value="@currentSuggestion?.Edit" />
+
+        <FluentTextArea Appearance="@TextAreaAppearance.FilledLighterShadow"
+                        Size="@TextAreaSize.Small"
+                        Label="Reason"
+                        Width="100%"
+                        ReadOnly="true"
+                        AutoResize="true"
+                        contenteditable="false"
+                        Value="@currentSuggestion?.Reason" />
+
+        <FluentStack Orientation="Orientation.Horizontal">
+            <FluentButton Appearance="ButtonAppearance.Primary">Accept</FluentButton>
+            <FluentStack HorizontalAlignment="HorizontalAlignment.End">
+                <FluentButton BackgroundColor="var(--colorStatusDangerBackground3)" >Reject</FluentButton>
+            </FluentStack>
+        </FluentStack>
     </FluentStack>
 </FluentPopover>
 
