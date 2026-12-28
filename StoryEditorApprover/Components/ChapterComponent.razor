@@ -1,8 +1,9 @@
 ﻿@rendermode InteractiveServer
 
 @using StoryEditorLibrary
-
 <FluentButton Appearance="ButtonAppearance.Primary" Title="Open chapter" Id="menubutton">Open Chapter</FluentButton>
+<FluentButton BackgroundColor="var(--colorStatusDangerBackground3)" OnClick="@ApplyApprovedEdits">Apply</FluentButton>
+
 <FluentMenu Trigger="menubutton">
     <FluentMenuList>
         @foreach (var id in chapterIds)
@@ -54,19 +55,26 @@
     </FluentStack>
 </FluentPopover>
 
-<FluentCard Width="50%">
-    @foreach (var item in openChapterContent)
-    {
-        if (item is MarkupString markup)
+<FluentStack Width="50%" Orientation="Orientation.Horizontal">
+        <FluentCard>
+        @foreach (var item in openChapterContent)
         {
-            <FluentText>
-                @(markup)
-            </FluentText>
+            if (item is MarkupString markup)
+            {
+                <FluentText>
+                    @(markup)
+                </FluentText>
+            }
+            else if (item is SuggestedEdit se)
+            {
+                <FluentButton Id="@(se.Id)" Padding="0% 0;" OnClick="@(() => ClickedOn(se))" Appearance="ButtonAppearance.Transparent" Color="@(se.Colour)">@(se.Original)</FluentButton>
+            }
+            else
+            {
+                <FluentText>
+                    Unknown content.
+                </FluentText>
+            }
         }
-        else if (item is SuggestedEdit se)
-        {
-            <FluentButton Id="@(se.Id)" Padding="0% 0;" OnClick="@(() => ClickedOn(se))" Appearance="ButtonAppearance.Transparent" Color="@(se.Colour)">@(se.Original)</FluentButton>
-        }
-
-    }
-</FluentCard>
+    </FluentCard>
+</FluentStack>

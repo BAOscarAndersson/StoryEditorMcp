@@ -43,6 +43,14 @@ public partial class ChapterComponent
         }
     }
 
+    async Task ApplyApprovedEdits()
+    {
+        if (openChapter is Chapter chapter && Watcher is ChapterWatcher watcher)
+            await watcher.ApplyApprovedEdits(chapter);
+
+        await UpdateOpenChapter();
+    }
+
     async Task RejectCurrentSuggestion()
     {
         if (currentSuggestion is SuggestedEdit edit && Watcher is ChapterWatcher watcher)
@@ -100,6 +108,10 @@ public partial class ChapterComponent
             openChapter = c;
 
             openChapterContent = openChapter.Content();
+
+            currentSuggestion = null;
+
+            CurrentSuggestionNr = "";
         }
     }
 
