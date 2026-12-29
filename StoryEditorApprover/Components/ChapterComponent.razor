@@ -1,16 +1,18 @@
 ﻿@rendermode InteractiveServer
 
 
-<FluentButton Appearance="ButtonAppearance.Primary" Title="Open chapter" Id="menubutton">Open Chapter</FluentButton>
-<FluentButton BackgroundColor="var(--colorStatusDangerBackground3)" OnClick="@ApplyApprovedEdits">Apply</FluentButton>
-<FluentSwitch @bind-Value="@isInReviewMode" Label="Review Mode" />
+<FluentStack Orientation="Orientation.Horizontal" HorizontalGap="10" HorizontalAlignment="@HorizontalAlignment.Center" VerticalAlignment="@VerticalAlignment.Center">
+    <FluentButton Appearance="ButtonAppearance.Primary" Title="Open chapter" Id="menubutton">Open Chapter</FluentButton>
+    <FluentButton BackgroundColor="var(--colorStatusDangerBackground3)" OnClick="@ApplyApprovedEdits">Apply</FluentButton>
+    <FluentSwitch @bind-Value="@isInReviewMode" Label="Review Mode" />
+</FluentStack>
 
-<FluentMenu Trigger="menubutton">
+<FluentMenu Trigger="menubutton" Height="300px">
     <FluentMenuList>
-        @foreach (var id in chapterIds)
+        @foreach (var id in ChapterIdsInMenu())
         {
-            <FluentButton OnClick="@(async () => await HandleValueChange(id))">
-                @id.Id
+            <FluentButton OnClick="@(async () => await HandleChapterChange(id))">
+                @MenuInformation(id)
             </FluentButton>
         }
     </FluentMenuList>

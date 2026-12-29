@@ -8,7 +8,7 @@ public partial class ChapterComponent
     [Inject]
     ChapterWatcher? Watcher { get; set; } = null;
 
-    IQueryable<ChapterId> chapterIds = Array.Empty<ChapterId>().AsQueryable();
+    IEnumerable<Chapter> chapters = [];
 
     Chapter? openChapter = null;
 
@@ -21,6 +21,29 @@ public partial class ChapterComponent
     {
         if (Watcher is ChapterWatcher t)
             await InitWatcherThings(t);
+    }
+
+    IEnumerable<ChapterId> ChapterIdsInMenu()
+    {
+        if (isInReviewMode)
+            return chapters
+                .Where(x => x.Edits.Length > 0)
+                .Select(x => x.Id)
+                .OrderBy(x => x.Id);
+        else
+            return chapters
+                .Select(x => x.Id)
+                .OrderBy(x => x.Id);
+    }
+
+    string MenuInformation(ChapterId id)
+    {
+        Chapter? c = chapters.SingleOrDefault(x => x.Id == id);
+
+        if (c is Chapter chapter)
+            return chapter.MenuInformation;
+        else
+            return $"{id.Id}";
     }
 
     async Task ApplyApprovedEdits()
@@ -62,12 +85,12 @@ public partial class ChapterComponent
     {
         chapterWatcher.Init(ProcessChapterUpdate);
 
-        ChapterId[] t = chapterWatcher.AllChapters();
+        IEnumerable<Chapter> t = await chapterWatcher.AllChapters();
 
-        SetChapterIds(t);
+        SetChapters(t);
     }
 
-    async Task HandleValueChange(ChapterId id)
+    async Task HandleChapterChange(ChapterId id)
     {
         if (Watcher is ChapterWatcher watcher)
             await UpdateOpenChapter(id, watcher);
@@ -116,9 +139,9 @@ public partial class ChapterComponent
         if (Watcher is null)
             return;
 
-        ChapterId[] t = Watcher.AllChapters();
+        IEnumerable<Chapter> t = await Watcher.AllChapters();
 
-        SetChapterIds(t);
+        SetChapters(t);
 
         if (openChapter?.Id is ChapterId id)
             await UpdateOpenChapter(id, Watcher);
@@ -129,7 +152,10 @@ public partial class ChapterComponent
         if (Watcher is null)
             return;
 
-        AddChapter(e.Id);
+        ChapterOrError c = await Watcher.Chapter(e.Id);
+
+        if (c is Chapter chapter)
+            AddChapter(chapter);
     }
 
 
@@ -147,31 +173,26 @@ public partial class ChapterComponent
             await UpdateOpenChapter(e.Id, watcher);
     }
 
-    void AddChapter(ChapterId chapter)
+    void AddChapter(Chapter chapter)
     {
-        List<ChapterId> t = [chapter];
+        List<Chapter> t = [chapter];
 
-        if (chapterIds is not null)
-            t = [.. t, .. chapterIds];
+        if (chapters is not null)
+            t = [.. t, .. chapters];
 
-        SetChapterIds(t);
+        SetChapters(t);
     }
 
 
     void RemoveChapter(ChapterId id)
     {
-        List<ChapterId> t = [];
+        IEnumerable<Chapter>? t = chapters.Where(x => x.Id != id);
 
-        if (chapterIds is not null)
-            t = [.. chapterIds];
-
-        t.Remove(id);
-
-        SetChapterIds(t);
+        SetChapters(t);
     }
 
-    void SetChapterIds(IEnumerable<ChapterId> newChapterIds)
+    void SetChapters(IEnumerable<Chapter> newChapters)
     {
-        chapterIds = newChapterIds.OrderBy(x => x.Id).AsQueryable();
+        chapters = newChapters;
     }
 }

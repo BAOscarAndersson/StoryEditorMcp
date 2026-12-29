@@ -31,15 +31,4 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-app.Use(async (context, next) =>
-{
-    if (context.Request.Path == "/")
-    {
-        context.Response.Redirect("/chapters");
-        return;
-    }
-
-    await next();
-});
-
 app.Run();

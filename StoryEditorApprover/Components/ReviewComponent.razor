@@ -7,11 +7,12 @@
     <FluentCard>
         @if (CurrentEdit() is SuggestedEdit edit)
        {
-            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="10" AlignItems="AlignItems.Center">
+                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="10" VerticalAlignment="@VerticalAlignment.Center">
     
-                <FluentButton IconStart="@(new Icons.Regular.Size20.ArrowLeft())"
-                              OnClick="GoPrevious"
-                              Title="Previous Edit" />
+                <FluentButton 
+                    IconStart="@(new Icons.Regular.Size20.ArrowLeft())"
+                    OnClick="GoPrevious"
+                    Title="Previous Edit" />
 
                 <div style="flex-grow: 1;">
                     <SuggestedEditViewer Edit="@edit"
@@ -19,9 +20,10 @@
                                          OnReject="@OnReject" />
                 </div>
 
-                <FluentButton IconStart="@(new Icons.Regular.Size20.ArrowRight())"
-                              OnClick="GoNext"
-                              Title="Next Edit" />
+                <FluentButton 
+                    IconStart="@(new Icons.Regular.Size20.ArrowRight())"
+                    OnClick="GoNext"
+                    Title="Next Edit" />
 
             </FluentStack>
        }

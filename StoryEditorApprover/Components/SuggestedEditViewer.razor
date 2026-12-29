@@ -3,13 +3,11 @@
 <FluentCard>
     @if (Edit is null)
     {
-        <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalAlignment="HorizontalAlignment.Center" Style="height: 200px;">
-            <FluentText Typo="Typo.BodyMedium">No edit selected.</FluentText>
-        </FluentStack>
+        <FluentText Typo="Typo.BodyMedium">No edit selected.</FluentText>
     }
     else
     {
-        <FluentStack VerticalGap="12px" Style="width: 500px;" Orientation="Orientation.Vertical">
+        <FluentStack Orientation="Orientation.Vertical">
             <FluentTextArea Appearance="@TextAreaAppearance.FilledLighterShadow"
                             Size="@TextAreaSize.Small"
                             Label="Original"

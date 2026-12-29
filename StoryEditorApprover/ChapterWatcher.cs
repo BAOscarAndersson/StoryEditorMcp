@@ -82,9 +82,19 @@ internal class ChapterWatcher : IDisposable
             });
     }
 
-    public ChapterId[] AllChapters()
+    public async Task<IEnumerable<Chapter>> AllChapters()
     {
-        return storyTools.AllChapterIds();
+        IEnumerable<Task<ChapterOrError>>? t = storyTools
+            .AllChapterIds()
+            .Select(async x => await Chapter(x));
+
+        ChapterOrError[]? s = await Task.WhenAll(t);
+
+        IEnumerable<Chapter> v = s
+            .Where(x => x is Chapter)
+            .Select(x => (Chapter)x.Value);
+
+        return v;
     }
 
     public async Task<ChapterOrError> Chapter(ChapterId id)

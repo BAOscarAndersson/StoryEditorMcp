@@ -32,6 +32,17 @@ static class SuggestedEditAndChapterExtensions
 
     extension(Chapter chapter)
     {
+        public string MenuInformation
+        {
+            get
+            {
+                if (chapter.Edits.Length == 0)
+                    return $"{chapter.Id.Id}";
+                else
+                    return $"{chapter.Id.Id} ({chapter.Edits.Length})";
+            }
+        }
+
         public List<ChapterContent> Content()
         {
             List<SuggestedEdit>? edits = chapter.Edits.ToList();
