@@ -15,7 +15,7 @@ public partial class ChapterComponent
     List<ChapterContent> openChapterContent = [];
 
     SuggestedEdit? currentSuggestion = null;
-
+    
     string CurrentSuggestionNr = "";
 
     bool IsOpened;

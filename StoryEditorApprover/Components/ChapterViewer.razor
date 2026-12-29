@@ -1,0 +1,31 @@
+﻿@using StoryEditorLibrary
+
+<FluentPopover AnchorId="@CurrentEditId" @bind-Opened="@IsOpened">
+    <SuggestedEditViewer Edit="@CurrentEdit"
+                         OnApprove="@OnApprove"
+                         OnReject="@OnReject" />
+</FluentPopover>
+
+<FluentStack Width="50%" Orientation="Orientation.Horizontal">
+    <FluentCard>
+        @foreach (var item in Content)
+        {
+            if (item is MarkupString markup)
+            {
+                <FluentText>
+                    @(markup)
+                </FluentText>
+            }
+            else if (item is SuggestedEdit se)
+            {
+                <FluentButton Id="@(se.Id)" Padding="0% 0;" OnClick="@(() => HandleClicked(se))" Appearance="ButtonAppearance.Transparent" Color="@(se.Colour)">@(se.Original)</FluentButton>
+            }
+            else
+            {
+                <FluentText>
+                    Unknown content.
+                </FluentText>
+            }
+        }
+    </FluentCard>
+</FluentStack>

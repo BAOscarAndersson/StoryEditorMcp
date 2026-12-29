@@ -1,0 +1,50 @@
+﻿@using StoryEditorLibrary
+
+<FluentCard>
+    @if (Edit is null)
+    {
+        <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalAlignment="HorizontalAlignment.Center" Style="height: 200px;">
+            <FluentText Typo="Typo.BodyMedium">No edit selected.</FluentText>
+        </FluentStack>
+    }
+    else
+    {
+        <FluentStack VerticalGap="12px" Style="width: 500px;" Orientation="Orientation.Vertical">
+            <FluentTextArea Appearance="@TextAreaAppearance.FilledLighterShadow"
+                            Size="@TextAreaSize.Small"
+                            Label="Original"
+                            Width="100%"
+                            AutoResize="true"
+                            ReadOnly="true"
+                            contenteditable="false"
+                            Value="@Edit.Original" />
+
+            <FluentTextArea Appearance="@TextAreaAppearance.FilledLighterShadow"
+                            Size="@TextAreaSize.Small"
+                            Label="Edit"
+                            Width="100%"
+                            ReadOnly="true"
+                            AutoResize="true"
+                            contenteditable="false"
+                            Value="@Edit.Edit" />
+
+            <FluentTextArea Appearance="@TextAreaAppearance.FilledLighterShadow"
+                            Size="@TextAreaSize.Small"
+                            Label="Reason"
+                            Width="100%"
+                            ReadOnly="true"
+                            AutoResize="true"
+                            contenteditable="false"
+                            Value="@Edit.Reason" />
+
+            status: @Edit.Status
+
+            <FluentStack Orientation="Orientation.Horizontal">
+                <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@(() => OnApprove.InvokeAsync(Edit))">Approve</FluentButton>
+                <FluentStack HorizontalAlignment="HorizontalAlignment.End">
+                    <FluentButton BackgroundColor="var(--colorStatusDangerBackground3)" OnClick="@(() => OnReject.InvokeAsync(Edit))">Reject</FluentButton>
+                </FluentStack>
+            </FluentStack>
+        </FluentStack>
+    }
+</FluentCard>

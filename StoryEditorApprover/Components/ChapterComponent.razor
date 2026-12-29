@@ -1,6 +1,6 @@
 ﻿@rendermode InteractiveServer
 
-@using StoryEditorLibrary
+
 <FluentButton Appearance="ButtonAppearance.Primary" Title="Open chapter" Id="menubutton">Open Chapter</FluentButton>
 <FluentButton BackgroundColor="var(--colorStatusDangerBackground3)" OnClick="@ApplyApprovedEdits">Apply</FluentButton>
 
@@ -15,66 +15,7 @@
     </FluentMenuList>
 </FluentMenu>
 
-<FluentPopover AnchorId="@CurrentSuggestionNr" @bind-Opened="@IsOpened">
-    <FluentStack VerticalGap="12px" Style="width: 500px;" Orientation="Orientation.Vertical">
-        <FluentTextArea Appearance="@TextAreaAppearance.FilledLighterShadow"
-                        Size="@TextAreaSize.Small"
-                        Label="Original"
-                        Width="100%"
-                        AutoResize="true"
-                        ReadOnly="true"
-                        contenteditable="false"
-                        Value="@currentSuggestion?.Original" />
-
-        <FluentTextArea Appearance="@TextAreaAppearance.FilledLighterShadow"
-                        Size="@TextAreaSize.Small"
-                        Label="Edit"
-                        Width="100%"
-                        ReadOnly="true"
-                        AutoResize="true"
-                        contenteditable="false"
-                        Value="@currentSuggestion?.Edit" />
-
-        <FluentTextArea Appearance="@TextAreaAppearance.FilledLighterShadow"
-                        Size="@TextAreaSize.Small"
-                        Label="Reason"
-                        Width="100%"
-                        ReadOnly="true"
-                        AutoResize="true"
-                        contenteditable="false"
-                        Value="@currentSuggestion?.Reason" />
-
-        status: @currentSuggestion?.Status
-
-        <FluentStack Orientation="Orientation.Horizontal">
-            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@ApproveCurrentSuggestion">Approve</FluentButton>
-            <FluentStack HorizontalAlignment="HorizontalAlignment.End">
-                <FluentButton BackgroundColor="var(--colorStatusDangerBackground3)" OnClick="@RejectCurrentSuggestion">Reject</FluentButton>
-            </FluentStack>
-        </FluentStack>
-    </FluentStack>
-</FluentPopover>
-
-<FluentStack Width="50%" Orientation="Orientation.Horizontal">
-        <FluentCard>
-        @foreach (var item in openChapterContent)
-        {
-            if (item is MarkupString markup)
-            {
-                <FluentText>
-                    @(markup)
-                </FluentText>
-            }
-            else if (item is SuggestedEdit se)
-            {
-                <FluentButton Id="@(se.Id)" Padding="0% 0;" OnClick="@(() => ClickedOn(se))" Appearance="ButtonAppearance.Transparent" Color="@(se.Colour)">@(se.Original)</FluentButton>
-            }
-            else
-            {
-                <FluentText>
-                    Unknown content.
-                </FluentText>
-            }
-        }
-    </FluentCard>
-</FluentStack>
+<ChapterViewer 
+    Content="@openChapterContent" 
+    OnApprove="@ApproveCurrentSuggestion"
+    OnReject="@RejectCurrentSuggestion" />
