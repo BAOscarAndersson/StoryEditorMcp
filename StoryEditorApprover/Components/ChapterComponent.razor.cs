@@ -14,33 +14,13 @@ public partial class ChapterComponent
 
     List<ChapterContent> openChapterContent = [];
 
-    SuggestedEdit? currentSuggestion = null;
-    
-    string CurrentSuggestionNr = "";
-
-    bool IsOpened;
+    bool isInReviewMode = true;
 
 
     protected override async Task OnInitializedAsync()
     {
         if (Watcher is ChapterWatcher t)
             await InitWatcherThings(t);
-    }
-
-    void ClickedOn(SuggestedEdit suggestedEdit)
-    {
-        int? suggestionNr = suggestedEdit.StartIndex;
-
-        if (suggestionNr is int i)
-        {
-            IsOpened = !IsOpened;
-
-            if (IsOpened)
-            {
-                CurrentSuggestionNr = suggestedEdit.Id;
-                currentSuggestion = suggestedEdit;
-            }
-        }
     }
 
     async Task ApplyApprovedEdits()
@@ -51,24 +31,20 @@ public partial class ChapterComponent
         await UpdateOpenChapter();
     }
 
-    async Task RejectCurrentSuggestion()
+    async Task RejectSuggestion(SuggestedEdit edit)
     {
-        if (currentSuggestion is SuggestedEdit edit && Watcher is ChapterWatcher watcher)
+        if (Watcher is ChapterWatcher watcher)
             await Reject(edit, watcher);
 
         await UpdateOpenChapter();
-
-        IsOpened = false;
     }
 
-    async Task ApproveCurrentSuggestion()
+    async Task ApproveSuggestion(SuggestedEdit edit)
     {
-        if (currentSuggestion is SuggestedEdit edit && Watcher is ChapterWatcher watcher)
+        if (Watcher is ChapterWatcher watcher)
             await Approve(edit, watcher);
 
         await UpdateOpenChapter();
-
-        IsOpened = false;
     }
 
     static async Task Reject(SuggestedEdit edit, ChapterWatcher watcher)
@@ -108,10 +84,6 @@ public partial class ChapterComponent
             openChapter = c;
 
             openChapterContent = openChapter.Content();
-
-            currentSuggestion = null;
-
-            CurrentSuggestionNr = "";
         }
     }
 

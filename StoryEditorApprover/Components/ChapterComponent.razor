@@ -3,6 +3,7 @@
 
 <FluentButton Appearance="ButtonAppearance.Primary" Title="Open chapter" Id="menubutton">Open Chapter</FluentButton>
 <FluentButton BackgroundColor="var(--colorStatusDangerBackground3)" OnClick="@ApplyApprovedEdits">Apply</FluentButton>
+<FluentSwitch @bind-Value="@isInReviewMode" Label="Review Mode" />
 
 <FluentMenu Trigger="menubutton">
     <FluentMenuList>
@@ -15,7 +16,18 @@
     </FluentMenuList>
 </FluentMenu>
 
-<ChapterViewer 
-    Content="@openChapterContent" 
-    OnApprove="@ApproveCurrentSuggestion"
-    OnReject="@RejectCurrentSuggestion" />
+
+@if (isInReviewMode)
+{
+    <ReviewComponent
+        Chapter="@openChapter"
+        OnApprove="@ApproveSuggestion"
+        OnReject="@RejectSuggestion" />
+}
+else
+{ 
+    <ChapterViewer 
+        Content="@openChapterContent" 
+        OnApprove="@ApproveSuggestion"
+        OnReject="@RejectSuggestion" />
+}

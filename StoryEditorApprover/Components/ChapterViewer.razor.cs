@@ -6,13 +6,13 @@ namespace StoryEditorApprover.Components;
 public partial class ChapterViewer
 {
     [Parameter] public List<ChapterContent> Content { get; set; } = [];
-    [Parameter] public EventCallback OnApprove { get; set; }
-    [Parameter] public EventCallback OnReject { get; set; }
+    [Parameter] public EventCallback<SuggestedEdit> OnApprove { get; set; }
+    [Parameter] public EventCallback<SuggestedEdit> OnReject { get; set; }
     private SuggestedEdit? CurrentEdit;
     private string CurrentEditId = "";
     private bool IsOpened;
 
-    private async Task HandleClicked(SuggestedEdit suggestedEdit)
+    async Task HandleClicked(SuggestedEdit suggestedEdit)
     {
         string id = suggestedEdit.Id;
         if (id != "")

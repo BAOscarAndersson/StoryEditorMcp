@@ -5,9 +5,9 @@ namespace StoryEditorLibrary;
 
 public partial class StoryTools(string path)
 {
-    readonly string chapters = $@"{path}\Chapters";
-    readonly string rejectedEdits = $@"{path}\RejectedEdits";
-    readonly string words = $@"{path}\Words.md";
+    readonly string chapters = $@"{path}Chapters";
+    readonly string rejectedEdits = $@"{path}RejectedEdits";
+    readonly string words = $@"{path}Words.md";
 
     public string ChaptersPath()
     {
@@ -418,12 +418,13 @@ public partial class StoryTools(string path)
 
     public CommentAndChapterOrError GetCommentBeforeIndex(string chapter, int index)
     {
-        if (index < 0 
-               || index + 4 > chapter.Length 
-               || chapter.Substring(index, 4) != "<!--")
-        {
+        if (index < 0 || index + 4 > chapter.Length )
             return new Error("chapter too short or index outside of chapter.");
-        }
+
+        string beforeIndex = chapter.Substring(index, 4);
+
+        if (beforeIndex != "<!--")
+            return new Error("Could not find the start of the html-comment.");
 
         int endMarkerIndex = chapter.IndexOf("-->", index + 4);
 
