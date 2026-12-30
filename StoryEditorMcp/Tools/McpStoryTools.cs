@@ -1,10 +1,11 @@
 ﻿using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using StoryEditorLibrary;
-using StoryEditorMcp;
 using System.ComponentModel;
 
-internal class McpStoryTools
+namespace StoryEditorMcp.Tools;
+
+public class McpStoryTools
 {
     [McpServerTool, Description("" +
         "Suggests an edit to a chapter. An edit should not just be a word to edit." +
