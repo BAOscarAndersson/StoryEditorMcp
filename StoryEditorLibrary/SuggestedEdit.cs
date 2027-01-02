@@ -16,7 +16,9 @@ public record SuggestedEdit(
 
     public string AsHtmlComment()
     {
-        string? json = JsonSerializer.Serialize(this);
+        SuggestedEdit? withZeroIndex = this with { StartIndex = 0 };
+
+        string? json = JsonSerializer.Serialize(withZeroIndex);
 
         return $"""
                 <!-- 
@@ -25,7 +27,7 @@ public record SuggestedEdit(
                 """;
     }
 
-    public static SuggestedEdit? FromHtmlComment(ChapterId id, string htmlComment)
+    public static SuggestedEdit? FromHtmlComment(ChapterId id, int index, string htmlComment)
     {
         try
         {
@@ -36,7 +38,7 @@ public record SuggestedEdit(
             SuggestedEdit? t = JsonSerializer.Deserialize<SuggestedEdit>(json);
 
             if (t is SuggestedEdit se)
-                return se with { ChapterId = id };
+                return se with { ChapterId = id, StartIndex = index };
             else
                 return null;
         }

@@ -173,7 +173,7 @@ public partial class StoryTools(string path)
             {
                 string comment = cc.Comment;
 
-                SuggestedEdit? oldSuggestion = SuggestedEdit.FromHtmlComment(id, comment);
+                SuggestedEdit? oldSuggestion = SuggestedEdit.FromHtmlComment(id, index, comment);
 
                 if (oldSuggestion is null)
                     return new Error("The old edit was not found");
@@ -233,8 +233,8 @@ public partial class StoryTools(string path)
         MatchCollection matches = regex.Matches(chapterText);
 
         SuggestedEdit[] ss = matches
-            .Select(x => x.Value)
-            .Where(x => x is not null)
+            .Select(x => (x.Index, x.Value))
+            .Where(x => x.Value is not null)
             .Select(StringToEdit)
             .Where(x => x is not null)
             .Select(x => x!)
@@ -242,9 +242,9 @@ public partial class StoryTools(string path)
 
         return ss;
 
-        SuggestedEdit? StringToEdit(string x)
+        SuggestedEdit? StringToEdit((int, string) x)
         {
-            SuggestedEdit? t = SuggestedEdit.FromHtmlComment(id, x);
+            SuggestedEdit? t = SuggestedEdit.FromHtmlComment(id, x.Item1, x.Item2);
 
             return t;
         }
@@ -404,7 +404,7 @@ public partial class StoryTools(string path)
         if (t is null)
             return null;
 
-        SuggestedEdit? se = SuggestedEdit.FromHtmlComment(id, t);
+        SuggestedEdit? se = SuggestedEdit.FromHtmlComment(id, match.Index, t);
 
         if (se is null)
             return null;
