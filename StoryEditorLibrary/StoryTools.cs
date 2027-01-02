@@ -1,23 +1,28 @@
-﻿using System.Net;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 
 namespace StoryEditorLibrary;
 
 public partial class StoryTools(string path)
 {
-    readonly string chapters = $@"{path}Chapters";
-    readonly string rejectedEdits = $@"{path}RejectedEdits";
-    readonly string words = $@"{path}Words.md";
-
     public string ChaptersPath()
     {
-        return chapters;
+        return Path.Combine(path, "Chapters");
+    }
+
+    string RejectedEditsPath()
+    {
+        return Path.Combine(path, "RejectedEdits");
+    }
+
+    string Words()
+    {
+        return Path.Combine(path, "words.md");
     }
 
     public ChapterId[] AllChapterIds()
     {
         return Directory
-            .GetFiles(chapters)
+            .GetFiles(ChaptersPath())
             .Select(PathToChapterId)
             .Where(x => x is ChapterId)
             .Select(x => (ChapterId)x.Value)
@@ -78,7 +83,7 @@ public partial class StoryTools(string path)
     {
         try
         {
-            string filePath = PathToChapter(id);
+            string filePath = ChapterFilePath(id);
 
             return await File.ReadAllTextAsync(filePath);
         }
@@ -92,7 +97,7 @@ public partial class StoryTools(string path)
     {
         try
         {
-            string filePath = Path.Combine(rejectedEdits, $"Chapter {chapter}.md");
+            string filePath = Path.Combine(RejectedEditsPath(), $"Chapter {chapter}.md");
 
             return await File.ReadAllTextAsync(filePath);
         }
@@ -106,7 +111,7 @@ public partial class StoryTools(string path)
     {
         try
         {
-            return await File.ReadAllTextAsync(words);
+            return await File.ReadAllTextAsync(Words());
         }
         catch (Exception ex)
         {
@@ -121,7 +126,7 @@ public partial class StoryTools(string path)
 
         try
         {
-            string path = PathToChapter(suggestedEdit.ChapterId);
+            string path = ChapterFilePath(suggestedEdit.ChapterId);
 
             string t = await File.ReadAllTextAsync(path);
 
@@ -241,15 +246,7 @@ public partial class StoryTools(string path)
         {
             SuggestedEdit? t = SuggestedEdit.FromHtmlComment(id, x);
 
-            if (t is null)
-                return null;
-
-            IntOrError ie = FindSingleOccurrence(displayText, t.Original);
-
-            if (ie is int i)
-                return t with { StartIndex = i };
-            else
-                return null;
+            return t;
         }
     }
 
@@ -279,15 +276,16 @@ public partial class StoryTools(string path)
         int index,
         SuggestedEdit suggestedEdit)
     {
+        SuggestedEdit editWithIndex = EditWithIndex(index, suggestedEdit);
 
         string before = chapter.Substring(0, index);
         string after = chapter.Substring(index);
 
-        string edit = suggestedEdit.AsHtmlComment();
+        string edit = editWithIndex.AsHtmlComment();
 
         string editedChapter = before + edit + after;
 
-        string chapterPath = PathToChapter(suggestedEdit.ChapterId);
+        string chapterPath = ChapterFilePath(suggestedEdit.ChapterId);
 
         try
         {
@@ -301,19 +299,27 @@ public partial class StoryTools(string path)
         }
     }
 
-    string PathToChapter(ChapterId chapter)
+    static SuggestedEdit EditWithIndex(int index, SuggestedEdit suggestedEdit)
     {
-        return Path.Combine(chapters, $"Chapter {chapter.Id}.md");
+        if (suggestedEdit.StartIndex is null)
+            return suggestedEdit with { StartIndex = index };
+        else
+            return suggestedEdit;
     }
 
-    string PathToRejected(ChapterId chapter)
+    string ChapterFilePath(ChapterId chapter)
     {
-        return Path.Combine(rejectedEdits, $"Chapter {chapter}.md");
+        return Path.Combine(ChaptersPath(), $"Chapter {chapter.Id}.md");
+    }
+
+    string RejectedEditFilePath(ChapterId chapter)
+    {
+        return Path.Combine(RejectedEditsPath(), $"Chapter {chapter}.md");
     }
 
     async Task<StringOrError> ApplyAllApprovedEdits(ChapterId chapter)
     {
-        string path = PathToChapter(chapter);
+        string path = ChapterFilePath(chapter);
 
         (SuggestedEdit, string)? se = null;
 
@@ -345,11 +351,11 @@ public partial class StoryTools(string path)
 
     async Task MoveToRejected(SuggestedEdit suggestedEdit, string editedChapter)
     {
-        string rejectedPath = PathToRejected(suggestedEdit.ChapterId);
+        string rejectedPath = RejectedEditFilePath(suggestedEdit.ChapterId);
 
         File.AppendAllText(rejectedPath, suggestedEdit.AsHtmlComment() + Environment.NewLine);
 
-        string chapterPath = PathToChapter(suggestedEdit.ChapterId);
+        string chapterPath = ChapterFilePath(suggestedEdit.ChapterId);
 
         await File.WriteAllTextAsync(chapterPath, editedChapter);
     }
@@ -363,7 +369,7 @@ public partial class StoryTools(string path)
 
         string editedChapter = CollapseNewlines(before + edit + after);
 
-        string chapterPath = PathToChapter(suggestedEdit.ChapterId);
+        string chapterPath = ChapterFilePath(suggestedEdit.ChapterId);
 
         await File.WriteAllTextAsync(chapterPath, editedChapter);
     }
@@ -418,7 +424,7 @@ public partial class StoryTools(string path)
 
     public CommentAndChapterOrError GetCommentBeforeIndex(string chapter, int index)
     {
-        if (index < 0 || index + 4 > chapter.Length )
+        if (index < 0 || index + 4 > chapter.Length)
             return new Error("chapter too short or index outside of chapter.");
 
         string beforeIndex = chapter.Substring(index, 4);
@@ -438,7 +444,7 @@ public partial class StoryTools(string path)
 
         string chapterWithoutComment = chapter.Remove(index, commentLength);
 
-        return new CommentAndChapter(comment, chapterWithoutComment);       
+        return new CommentAndChapter(comment, chapterWithoutComment);
     }
 
 

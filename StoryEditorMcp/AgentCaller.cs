@@ -61,10 +61,10 @@ public class AgentCaller : BackgroundService
 
         using CancellationTokenSource cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(TimeSpan.FromMinutes(10));
-       
+
         var payload = new
         {
-            input = $"Read chapter {work.ChapterNr} via the tool read_chapter_of_the_story, make some suggestions for improved grammar via the tool suggest_an_edit_for_story",
+            input = Prompt(work),
             model = "google/gemma-4-12b-qat",
             context_length = 42000,
             integrations = new[] { new { type = "plugin", id = "mcp/story-editor" } }
@@ -92,5 +92,16 @@ public class AgentCaller : BackgroundService
         {
             return new CallError("Exception when trying to call llm.", ex);
         }
+    }
+
+    private static string Prompt(WorkItem work)
+    {
+        return $"""
+            Read chapter {work.ChapterNr} via the tool read_chapter_of_the_story, 
+            make suggestions for improved grammar via the tool suggest_an_edit_for_story.
+            Please note that you should not suggest any em-dash.
+            Please note that text which appears within [] are not to be checked for grammar or errors,
+            they are supposed to be incorrect in many places.
+            """;
     }
 }
