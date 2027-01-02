@@ -18,15 +18,12 @@ public partial class ReviewComponent
 
     SuggestedEdit? CurrentEdit()
     {
-        if (Chapter is null || Chapter.Edits.Length == 0 || currentEditIndex > Chapter.Edits.Length)
-            return null;
+        if (Chapter is Chapter c && 
+            c.Edits.Length > 0 
+            && currentEditIndex < c.Edits.Length)
+            return c.Edits[currentEditIndex];
         else
-            return CurrentEdit(currentEditIndex);
-    }
-
-    SuggestedEdit? CurrentEdit(int currentEditIndex)
-    {
-        return Chapter?.Edits[currentEditIndex];
+            return null;
     }
 
     void GoPrevious()

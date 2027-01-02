@@ -43,6 +43,17 @@ public class McpStoryTools
         return t.ToCallToolResult();
     }
 
+    [McpServerTool, Description("Rejected edits for a chapter.")]
+    public static async Task<CallToolResult> RejectedEditsForChapter(
+        StoryTools storyTools,
+        [Description("Chapter number")] int chapter)
+    {
+        ChapterId chapterId = new(chapter);
+        StringOrError t = await storyTools.ReadRejectedEditsForChapter(chapterId);
+
+        return t.ToCallToolResult();
+    }
+
     [McpServerTool, Description("All non-English words in the story.")]
     public static async Task<CallToolResult> NonEnglishWords(
         StoryTools storyTools)

@@ -93,11 +93,11 @@ public partial class StoryTools(string path)
         }
     }
 
-    public async Task<StringOrError> ReadRejectedEditsForChapter(int chapter)
+    public async Task<StringOrError> ReadRejectedEditsForChapter(ChapterId chapter)
     {
         try
         {
-            string filePath = Path.Combine(RejectedEditsPath(), $"Chapter {chapter}.md");
+            string filePath = Path.Combine(RejectedEditsPath(), $"Chapter {chapter.Id}.md");
 
             return await File.ReadAllTextAsync(filePath);
         }
@@ -314,7 +314,7 @@ public partial class StoryTools(string path)
 
     string RejectedEditFilePath(ChapterId chapter)
     {
-        return Path.Combine(RejectedEditsPath(), $"Chapter {chapter}.md");
+        return Path.Combine(RejectedEditsPath(), $"Chapter {chapter.Id}.md");
     }
 
     async Task<StringOrError> ApplyAllApprovedEdits(ChapterId chapter)
