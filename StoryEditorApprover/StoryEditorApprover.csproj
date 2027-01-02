@@ -17,5 +17,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\StoryEditorLibrary\StoryEditorLibrary.csproj" />
+    <ProjectReference Include="..\WordDifferences\WordDifferences.csproj" />
   </ItemGroup>
 </Project>

@@ -8,34 +8,18 @@
     else
     {
         <FluentStack Orientation="Orientation.Vertical">
-            <FluentTextArea Appearance="@TextAreaAppearance.FilledLighterShadow"
-                            Size="@TextAreaSize.Small"
-                            Label="Original"
-                            Width="100%"
-                            AutoResize="true"
-                            ReadOnly="true"
-                            contenteditable="false"
-                            Value="@Edit.Original" />
-
-            <FluentTextArea Appearance="@TextAreaAppearance.FilledLighterShadow"
-                            Size="@TextAreaSize.Small"
-                            Label="Edit"
-                            Width="100%"
-                            ReadOnly="true"
-                            AutoResize="true"
-                            contenteditable="false"
-                            Value="@Edit.Edit" />
-
-            <FluentTextArea Appearance="@TextAreaAppearance.FilledLighterShadow"
-                            Size="@TextAreaSize.Small"
-                            Label="Reason"
-                            Width="100%"
-                            ReadOnly="true"
-                            AutoResize="true"
-                            contenteditable="false"
-                            Value="@Edit.Reason" />
-
-            status: @Edit.Status
+            <FluentCard>@Edit.OriginalWithDeletionsMarked()</FluentCard>
+            <FluentCard>@Edit.EditsWithInsertionsMarked()</FluentCard>
+            <br />
+            <FluentDivider Appearance="DividerAppearance.Strong"/>
+            <br />
+            <FluentCard>@Edit.Reason</FluentCard>
+            <br />
+            <FluentDivider Appearance="DividerAppearance.Strong"/>
+            <br/>
+            Status: @Edit.Status
+            <br />
+            <br />
 
             <FluentStack Orientation="Orientation.Horizontal">
                 <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@(() => OnApprove.InvokeAsync(Edit))">Approve</FluentButton>

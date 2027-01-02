@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 using StoryEditorLibrary;
+using WordDifferences;
 
 namespace StoryEditorApprover;
 
@@ -26,6 +27,52 @@ static class SuggestedEditAndChapterExtensions
                     return "var(--colorStatusSuccessBackground3)"; 
                 else
                     return "var(--colorStatusDangerBackground3)";
+            }
+        }
+
+        public MarkupString EditsWithInsertionsMarked()
+        {
+            List<WordDiff> diffs = Diff.Compare(se.Original, se.Edit);
+
+            var t = diffs
+                .Where(x => x is not DeleteDiff)
+                .Select(ToStringWithColoursAndStuff);
+
+            string s = string.Join(" ", t);
+
+            return (MarkupString)s;
+
+            string ToStringWithColoursAndStuff(WordDiff diff)
+            {
+                return diff switch
+                {
+                    InsertDiff i => $"<span style='color: green;'>{i.Word}</span>",
+                    DeleteDiff d => d.Word,
+                    MatchDiff m => m.Word
+                };
+            }
+        }
+
+        public MarkupString OriginalWithDeletionsMarked()
+        {
+            List<WordDiff> diffs = Diff.Compare(se.Original, se.Edit);
+
+            var t = diffs
+                .Where(x => x is not InsertDiff)
+                .Select(ToStringWithColoursAndStuff);
+
+            string s = string.Join(" ", t);
+
+            return (MarkupString)s;
+
+            string ToStringWithColoursAndStuff(WordDiff diff)
+            {
+                return diff switch
+                {
+                    InsertDiff i => i.Word,
+                    DeleteDiff d => $"<span style='color: red;'>{d.Word}</span>",
+                    MatchDiff m => m.Word
+                };
             }
         }
     }
